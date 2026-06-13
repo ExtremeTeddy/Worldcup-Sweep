@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>World Cup 2026 Sweep</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&display=swap');
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: #0e1a10;
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    padding: 24px 16px 60px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* ── HEADER ── */
+  .hero {
+    text-align: center;
+    margin-bottom: 24px;
+    width: 100%;
+    max-width: 700px;
+  }
+  .eyebrow { font-size: 10px; font-weight: 700; letter-spacing: 4px; color: #e8ff3a; text-transform: uppercase; margin-bottom: 6px; }
+  .hero h1 { font-family: 'Bebas Neue', sans-serif; font-size: clamp(42px, 10vw, 72px); color: #FFD700; letter-spacing: 2px; line-height: 1; }
+  .rules-bar { display: flex; justify-content: center; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+  .rule-pill { background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12); border-radius: 20px; padding: 5px 13px; font-size: 11px; font-weight: 600; color: rgba(255,255,255,0.75); }
+  .rule-pill strong { color: #FFD700; }
+
+  /* ── STATUS BAR ── */
+  .status-bar {
+    width: 100%; max-width: 700px;
+    background: rgba(255,215,0,0.07);
+    border: 1px solid rgba(255,215,0,0.2);
+    border-radius: 10px;
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  .status-left { font-size: 12px; color: rgba(255,255,255,0.5); }
+  .status-left strong { color: #e8ff3a; }
+  .refresh-btn {
+    background: rgba(232,255,58,0.1);
+    border: 1px solid rgba(232,255,58,0.25);
+    color: #e8ff3a;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 6px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    letter-spacing: 1px;
+    transition: background .15s;
+  }
+  .refresh-btn:hover { background: rgba(232,255,58,0.2); }
+  .spin { animation: spin 1s linear infinite; display: inline-block; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── LEADERBOARD ── */
+  .section-label {
+    width: 100%; max-width: 700px;
+    font-size: 10px; font-weight: 700; letter-spacing: 3px; color: #e8ff3a;
+    text-transform: uppercase; margin-bottom: 10px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .section-label::after { content: ''; flex: 1; height: 1px; background: rgba(232,255,58,0.15); }
+
+  .leaderboard {
+    width: 100%; max-width: 700px;
+    background: #0d1f13;
+    border: 1px solid rgba(255,215,0,0.2);
+    border-radius: 14px;
+    overflow: hidden;
+    margin-bottom: 28px;
+  }
+
+  .lb-row {
+    display: flex;
+    align-items: center;
+    padding: 12px 18px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    gap: 12px;
+    transition: background .15s;
+  }
+  .lb-row:last-child { border-bottom: none; }
+  .lb-row:hover { background: rgba(255,255,255,0.02); }
+
+  .lb-rank { font-family: 'Bebas Neue', sans-serif; font-size: 22px; min-width: 28px; text-align: center; line-height: 1; }
+  .rank-1 { color: #FFD700; }
+  .rank-2 { color: #c0c0c0; }
+  .rank-3 { color: #cd7f32; }
+  .rank-other { color: rgba(255,255,255,0.2); }
+
+  .lb-info { flex: 1; }
+  .lb-name { font-size: 15px; font-weight: 700; color: #f0f0e8; }
+  .lb-family { font-size: 10px; color: rgba(255,255,255,0.3); margin-top: 1px; letter-spacing: 1px; text-transform: uppercase; }
+
+  .lb-pct {
+    font-size: 18px; font-weight: 800; min-width: 60px; text-align: right;
+  }
+  .pct-loading { color: rgba(255,255,255,0.2); font-size: 13px; }
+
+  /* ── FAMILY CARDS ── */
+  .family-card {
+    width: 100%; max-width: 700px;
+    background: #0d1f13;
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 14px;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+
+  .family-header {
+    display: flex; align-items: center; gap: 8px;
+    padding: 12px 18px 8px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .family-name { font-family: 'Bebas Neue', sans-serif; font-size: 16px; letter-spacing: 2px; color: #e8ff3a; }
+  .family-line { flex: 1; height: 1px; background: rgba(232,255,58,0.1); }
+  .family-prize { font-size: 10px; font-weight: 700; color: rgba(255,255,255,0.25); letter-spacing: 1px; }
+
+  .player-row {
+    display: flex; align-items: flex-start;
+    padding: 10px 18px 10px 20px;
+    border-top: 1px solid rgba(255,255,255,0.04);
+    gap: 12px;
+  }
+
+  .player-left { min-width: 72px; }
+  .pname { font-size: 14px; font-weight: 700; color: #f0f0e8; }
+  .u18 .pname { color: #FFD700; }
+  .badge { font-size: 9px; font-weight: 700; padding: 2px 6px; border-radius: 3px; margin-top: 3px; display: inline-block; }
+  .badge-u18 { background: rgba(255,215,0,0.12); color: #FFD700; }
+  .badge-o18 { background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.3); }
+
+  .player-mid { flex: 1; }
+  .teams-wrap { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
+  .team-tag {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 4px;
+    padding: 3px 8px;
+    font-size: 11px; color: #ddd;
+    display: flex; align-items: center; gap: 4px;
+    white-space: nowrap;
+  }
+  .team-tag .flag { font-size: 14px; }
+  .team-tag.eliminated { opacity: 0.35; text-decoration: line-through; }
+
+  .win-line { font-size: 12px; font-weight: 800; }
+  .win-line .label { color: rgba(255,255,255,0.3); font-weight: 500; }
+  .win-loading { color: rgba(255,255,255,0.25); font-size: 11px; }
+
+  /* ── FOOTER ── */
+  .footer { font-size: 10px; color: rgba(255,255,255,0.2); text-align: center; margin-top: 8px; line-height: 1.8; }
+  .footer a { color: rgba(255,255,255,0.35); }
+
+  /* ── PRINT ── */
+  @media print {
+    body { background: white; }
+    .status-bar, .refresh-btn, .footer a { display: none; }
+    .leaderboard, .family-card { border-color: #ccc; background: white; }
+    .lb-name, .pname { color: black; }
+    .family-name { color: #1a472a; }
+    .eyebrow, .section-label { color: #1a472a; }
+    .hero h1 { color: #1a472a; }
+    .team-tag { background: #f5f5f5; border-color: #ddd; color: #333; }
+    .win-line .label { color: #999; }
+    .lb-family { color: #888; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="eyebrow">⚽ Live · 2026 FIFA World Cup</div>
+  <h1>Sweep Draw</h1>
+  <div class="rules-bar">
+    <div class="rule-pill">Entry <strong>$50</strong>/family</div>
+    <div class="rule-pill">Under 18 → <strong>5 teams</strong></div>
+    <div class="rule-pill">Over 18 → <strong>4 teams</strong></div>
+    <div class="rule-pill">🏆 Winner takes <strong>$150</strong></div>
+  </div>
+</div>
+
+<div class="status-bar">
+  <div class="status-left">
+    Live odds from <strong>Kalshi</strong> prediction markets · Updates every 5 min
+    <br><span id="lastUpdated">Fetching latest odds…</span>
+  </div>
+  <button class="refresh-btn" id="refreshBtn" onclick="fetchAllOdds()">⟳ REFRESH</button>
+</div>
+
+<div class="section-label">🏆 Leaderboard</div>
+<div class="leaderboard" id="leaderboard"></div>
+
+<div class="section-label">Muller Family</div>
+<div class="family-card" id="card-muller">
+  <div class="family-header">
+    <div class="family-name">Muller</div><div class="family-line"></div><div class="family-prize">$50 ENTRY</div>
+  </div>
+  <!-- players injected by JS -->
+</div>
+
+<div class="section-label">McCraken Family</div>
+<div class="family-card" id="card-mccraken">
+  <div class="family-header">
+    <div class="family-name">McCraken</div><div class="family-line"></div><div class="family-prize">$50 ENTRY</div>
+  </div>
+</div>
+
+<div class="section-label">McPherson Family</div>
+<div class="family-card" id="card-mcpherson">
+  <div class="family-header">
+    <div class="family-name">McPherson</div><div class="family-line"></div><div class="family-prize">$50 ENTRY</div>
+  </div>
+</div>
+
+<div class="footer">
+  Win % = combined Kalshi market odds across all teams per player<br>
+  Data: <a href="https://kalshi.com" target="_blank">Kalshi.com</a> · AI randomly selected the teams · Good luck everyone! ⚽
+</div>
+
+<script>
+// ── SWEEP DATA ──────────────────────────────────────────────────────────────
+const FAMILIES = [
+  {
+    id: 'muller', name: 'Muller',
+    players: [
+      { name: 'Breeahn', age: 'o18', teams: [
+        { name: 'Saudi Arabia', flag: '🇸🇦', ticker: 'KXMENWORLDCUP-26-SAU' },
+        { name: 'Panama',       flag: '🇵🇦', ticker: 'KXMENWORLDCUP-26-PAN' },
+        { name: 'South Africa', flag: '🇿🇦', ticker: 'KXMENWORLDCUP-26-RSA' },
+        { name: 'Portugal',     flag: '🇵🇹', ticker: 'KXMENWORLDCUP-26-POR' },
+      ]},
+      { name: 'Rodney', age: 'o18', teams: [
+        { name: 'Mexico',   flag: '🇲🇽', ticker: 'KXMENWORLDCUP-26-MEX' },
+        { name: 'Ecuador',  flag: '🇪🇨', ticker: 'KXMENWORLDCUP-26-ECU' },
+        { name: 'Belgium',  flag: '🇧🇪', ticker: 'KXMENWORLDCUP-26-BEL' },
+        { name: 'Morocco',  flag: '🇲🇦', ticker: 'KXMENWORLDCUP-26-MAR' },
+      ]},
+      { name: 'Ochre', age: 'u18', teams: [
+        { name: 'Croatia',    flag: '🇭🇷', ticker: 'KXMENWORLDCUP-26-CRO' },
+        { name: 'Qatar',      flag: '🇶🇦', ticker: 'KXMENWORLDCUP-26-QAT' },
+        { name: 'DR Congo',   flag: '🇨🇩', ticker: 'KXMENWORLDCUP-26-COD' },
+        { name: 'Haiti',      flag: '🇭🇹', ticker: 'KXMENWORLDCUP-26-HAI' },
+        { name: 'Uzbekistan', flag: '🇺🇿', ticker: 'KXMENWORLDCUP-26-UZB' },
+      ]},
+      { name: 'Cove', age: 'u18', teams: [
+        { name: 'Jordan',      flag: '🇯🇴', ticker: 'KXMENWORLDCUP-26-JOR' },
+        { name: 'Switzerland', flag: '🇨🇭', ticker: 'KXMENWORLDCUP-26-SUI' },
+        { name: 'Ivory Coast', flag: '🇨🇮', ticker: 'KXMENWORLDCUP-26-CIV' },
+        { name: 'Paraguay',    flag: '🇵🇾', ticker: 'KXMENWORLDCUP-26-PAR' },
+        { name: 'Germany',     flag: '🇩🇪', ticker: 'KXMENWORLDCUP-26-GER' },
+      ]},
+      { name: 'North', age: 'u18', teams: [
+        { name: 'Brazil',  flag: '🇧🇷', ticker: 'KXMENWORLDCUP-26-BRA' },
+        { name: 'Canada',  flag: '🇨🇦', ticker: 'KXMENWORLDCUP-26-CAN' },
+        { name: 'Uruguay', flag: '🇺🇾', ticker: 'KXMENWORLDCUP-26-URU' },
+        { name: 'Egypt',   flag: '🇪🇬', ticker: 'KXMENWORLDCUP-26-EGY' },
+        { name: 'USA',     flag: '🇺🇸', ticker: 'KXMENWORLDCUP-26-USA' },
+      ]},
+    ]
+  },
+  {
+    id: 'mccraken', name: 'McCraken',
+    players: [
+      { name: 'Grandpa', age: 'o18', teams: [
+        { name: 'Australia',   flag: '🇦🇺', ticker: 'KXMENWORLDCUP-26-AUS' },
+        { name: 'New Zealand', flag: '🇳🇿', ticker: 'KXMENWORLDCUP-26-NZL' },
+        { name: 'Algeria',     flag: '🇩🇿', ticker: 'KXMENWORLDCUP-26-ALG' },
+        { name: 'Ghana',       flag: '🇬🇭', ticker: 'KXMENWORLDCUP-26-GHA' },
+      ]},
+      { name: 'Nana', age: 'o18', teams: [
+        { name: 'Norway',         flag: '🇳🇴', ticker: 'KXMENWORLDCUP-26-NOR' },
+        { name: 'Argentina',      flag: '🇦🇷', ticker: 'KXMENWORLDCUP-26-ARG' },
+        { name: 'Senegal',        flag: '🇸🇳', ticker: 'KXMENWORLDCUP-26-SEN' },
+        { name: 'Bosnia & Herz.', flag: '🇧🇦', ticker: 'KXMENWORLDCUP-26-BIH' },
+      ]},
+    ]
+  },
+  {
+    id: 'mcpherson', name: 'McPherson',
+    players: [
+      { name: 'Selina', age: 'o18', teams: [
+        { name: 'Spain',   flag: '🇪🇸', ticker: 'KXMENWORLDCUP-26-ES' },
+        { name: 'France',  flag: '🇫🇷', ticker: 'KXMENWORLDCUP-26-FR' },
+        { name: 'Austria', flag: '🇦🇹', ticker: 'KXMENWORLDCUP-26-AUT' },
+        { name: 'Iran',    flag: '🇮🇷', ticker: 'KXMENWORLDCUP-26-IRN' },
+      ]},
+      { name: 'Brent', age: 'o18', teams: [
+        { name: 'Colombia',    flag: '🇨🇴', ticker: 'KXMENWORLDCUP-26-COL' },
+        { name: 'Curaçao',     flag: '🇨🇼', ticker: 'KXMENWORLDCUP-26-CUW' },
+        { name: 'Ukraine',     flag: '🇺🇦', ticker: 'KXMENWORLDCUP-26-UKR' },
+        { name: 'South Korea', flag: '🇰🇷', ticker: 'KXMENWORLDCUP-26-KOR' },
+      ]},
+      { name: 'Cooper', age: 'o18', teams: [
+        { name: 'Cape Verde',  flag: '🇨🇻', ticker: 'KXMENWORLDCUP-26-CPV' },
+        { name: 'Tunisia',     flag: '🇹🇳', ticker: 'KXMENWORLDCUP-26-TUN' },
+        { name: 'Netherlands', flag: '🇳🇱', ticker: 'KXMENWORLDCUP-26-NED' },
+        { name: 'Japan',       flag: '🇯🇵', ticker: 'KXMENWORLDCUP-26-JPN' },
+      ]},
+      { name: 'Bailey', age: 'u18', teams: [
+        { name: 'Scotland', flag: '🏴󠁧󠁢󠁳󠁣󠁴󠁿', ticker: 'KXMENWORLDCUP-26-SCO' },
+        { name: 'Iraq',     flag: '🇮🇶', ticker: 'KXMENWORLDCUP-26-IRQ' },
+        { name: 'Denmark',  flag: '🇩🇰', ticker: 'KXMENWORLDCUP-26-DEN' },
+        { name: 'Türkiye',  flag: '🇹🇷', ticker: 'KXMENWORLDCUP-26-TUR' },
+        { name: 'England',  flag: '🏴󠁧󠁢󠁥󠁮󠁧󠁿', ticker: 'KXMENWORLDCUP-26-ENG' },
+      ]},
+    ]
+  }
+];
+
+// Fallback odds (used if API fails) — from Kalshi June 12 2026
+const FALLBACK = {
+  'KXMENWORLDCUP-26-SAU': 0.8,  'KXMENWORLDCUP-26-PAN': 0.4,
+  'KXMENWORLDCUP-26-RSA': 1.3,  'KXMENWORLDCUP-26-POR': 10.9,
+  'KXMENWORLDCUP-26-MEX': 2.8,  'KXMENWORLDCUP-26-ECU': 0.5,
+  'KXMENWORLDCUP-26-BEL': 5.5,  'KXMENWORLDCUP-26-MAR': 1.5,
+  'KXMENWORLDCUP-26-CRO': 1.8,  'KXMENWORLDCUP-26-QAT': 0.3,
+  'KXMENWORLDCUP-26-COD': 0.2,  'KXMENWORLDCUP-26-HAI': 0.1,
+  'KXMENWORLDCUP-26-UZB': 0.1,  'KXMENWORLDCUP-26-JOR': 0.1,
+  'KXMENWORLDCUP-26-SUI': 0.9,  'KXMENWORLDCUP-26-CIV': 0.5,
+  'KXMENWORLDCUP-26-PAR': 0.3,  'KXMENWORLDCUP-26-GER': 6.5,
+  'KXMENWORLDCUP-26-BRA': 8.0,  'KXMENWORLDCUP-26-CAN': 0.8,
+  'KXMENWORLDCUP-26-URU': 1.4,  'KXMENWORLDCUP-26-EGY': 0.2,
+  'KXMENWORLDCUP-26-USA': 1.6,  'KXMENWORLDCUP-26-AUS': 0.8,
+  'KXMENWORLDCUP-26-NZL': 0.1,  'KXMENWORLDCUP-26-ALG': 0.4,
+  'KXMENWORLDCUP-26-GHA': 0.2,  'KXMENWORLDCUP-26-NOR': 1.5,
+  'KXMENWORLDCUP-26-ARG': 8.9,  'KXMENWORLDCUP-26-SEN': 0.6,
+  'KXMENWORLDCUP-26-BIH': 0.2,  'KXMENWORLDCUP-26-ES':  17.0,
+  'KXMENWORLDCUP-26-FR':  16.2, 'KXMENWORLDCUP-26-AUT': 0.3,
+  'KXMENWORLDCUP-26-IRN': 0.1,  'KXMENWORLDCUP-26-COL': 1.8,
+  'KXMENWORLDCUP-26-CUW': 0.1,  'KXMENWORLDCUP-26-UKR': 0.2,
+  'KXMENWORLDCUP-26-KOR': 1.2,  'KXMENWORLDCUP-26-CPV': 0.1,
+  'KXMENWORLDCUP-26-TUN': 0.2,  'KXMENWORLDCUP-26-NED': 3.5,
+  'KXMENWORLDCUP-26-JPN': 1.2,  'KXMENWORLDCUP-26-SCO': 0.2,
+  'KXMENWORLDCUP-26-IRQ': 0.0,  'KXMENWORLDCUP-26-DEN': 1.8,
+  'KXMENWORLDCUP-26-TUR': 1.0,  'KXMENWORLDCUP-26-ENG': 10.2,
+};
+
+let oddsCache = { ...FALLBACK };
+let usingFallback = false;
+
+// ── API FETCH ────────────────────────────────────────────────────────────────
+const KALSHI_API = 'https://external-api.kalshi.com/trade-api/v2';
+const CORS_PROXY = 'https://api.allorigins.win/raw?url=';
+
+async function fetchOddsForTicker(ticker) {
+  const url = `${KALSHI_API}/markets/${ticker}`;
+  const proxied = `${CORS_PROXY}${encodeURIComponent(url)}`;
+  const res = await fetch(proxied);
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const data = await res.json();
+  const market = data.market;
+  // yes_ask is the price to buy YES in cents (0-100)
+  const price = market.yes_ask ?? market.last_price ?? market.yes_bid ?? null;
+  return price !== null ? price : null;
+}
+
+async function fetchAllOdds() {
+  const btn = document.getElementById('refreshBtn');
+  btn.innerHTML = '<span class="spin">⟳</span> UPDATING';
+  btn.disabled = true;
+
+  const allTickers = [];
+  for (const fam of FAMILIES)
+    for (const p of fam.players)
+      for (const t of p.teams)
+        if (!allTickers.includes(t.ticker)) allTickers.push(t.ticker);
+
+  let successCount = 0;
+  const newOdds = { ...FALLBACK };
+
+  await Promise.allSettled(
+    allTickers.map(async ticker => {
+      try {
+        const val = await fetchOddsForTicker(ticker);
+        if (val !== null) {
+          newOdds[ticker] = val;
+          successCount++;
+        }
+      } catch (e) {
+        // keep fallback value
+      }
+    })
+  );
+
+  oddsCache = newOdds;
+  usingFallback = successCount < 3;
+
+  const now = new Date();
+  const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  document.getElementById('lastUpdated').textContent =
+    usingFallback
+      ? `Showing snapshot odds (last updated ${timeStr}) — live fetch unavailable`
+      : `Live odds · Last updated ${timeStr} · ${successCount} markets fetched`;
+
+  renderAll();
+
+  btn.innerHTML = '⟳ REFRESH';
+  btn.disabled = false;
+}
+
+// ── ODDS HELPERS ─────────────────────────────────────────────────────────────
+function getOdds(ticker) {
+  return oddsCache[ticker] ?? 0;
+}
+
+function playerTotal(player) {
+  return player.teams.reduce((sum, t) => sum + getOdds(t.ticker), 0);
+}
+
+function pctColor(pct) {
+  if (pct >= 20) return '#FFD700';
+  if (pct >= 10) return '#c0c0c0';
+  if (pct >= 5)  return '#4a9e6b';
+  return 'rgba(255,255,255,0.35)';
+}
+
+// ── RENDER ───────────────────────────────────────────────────────────────────
+function renderAll() {
+  renderFamilies();
+  renderLeaderboard();
+}
+
+function renderFamilies() {
+  for (const fam of FAMILIES) {
+    const card = document.getElementById(`card-${fam.id}`);
+    // Keep header, replace players
+    const header = card.querySelector('.family-header');
+    card.innerHTML = '';
+    card.appendChild(header);
+
+    for (const p of fam.players) {
+      const total = playerTotal(p);
+      const row = document.createElement('div');
+      row.className = `player-row${p.age === 'u18' ? ' u18' : ''}`;
+
+      const teamsHtml = p.teams.map(t => {
+        const pct = getOdds(t.ticker);
+        const eliminated = pct === 0;
+        return `<span class="team-tag${eliminated ? ' eliminated' : ''}">
+          <span class="flag">${t.flag}</span>${t.name}
+        </span>`;
+      }).join('');
+
+      row.innerHTML = `
+        <div class="player-left">
+          <div class="pname">${p.name}</div>
+          <div class="badge ${p.age === 'u18' ? 'badge-u18' : 'badge-o18'}">
+            ${p.age === 'u18' ? 'U18' : 'O18'} · ${p.teams.length}
+          </div>
+        </div>
+        <div class="player-mid">
+          <div class="teams-wrap">${teamsHtml}</div>
+          <div class="win-line" style="color:${pctColor(total)}">
+            <span class="label">Kalshi win chance: </span>${total.toFixed(1)}%
+          </div>
+        </div>
+      `;
+      card.appendChild(row);
+    }
+  }
+}
+
+function renderLeaderboard() {
+  const lb = document.getElementById('leaderboard');
+
+  // Flatten all players with totals
+  const all = [];
+  for (const fam of FAMILIES)
+    for (const p of fam.players)
+      all.push({ name: p.name, family: fam.name, total: playerTotal(p) });
+
+  all.sort((a, b) => b.total - a.total);
+
+  lb.innerHTML = all.map((p, i) => {
+    const rankClass = i === 0 ? 'rank-1' : i === 1 ? 'rank-2' : i === 2 ? 'rank-3' : 'rank-other';
+    const rankIcon = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${i+1}`;
+    return `
+      <div class="lb-row">
+        <div class="lb-rank ${rankClass}">${rankIcon}</div>
+        <div class="lb-info">
+          <div class="lb-name">${p.name}</div>
+          <div class="lb-family">${p.family} family</div>
+        </div>
+        <div class="lb-pct" style="color:${pctColor(p.total)}">${p.total.toFixed(1)}%</div>
+      </div>
+    `;
+  }).join('');
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+renderAll(); // Render immediately with fallback odds
+fetchAllOdds(); // Then try live fetch
+
+// Auto-refresh every 5 minutes
+setInterval(fetchAllOdds, 5 * 60 * 1000);
+</script>
+</body>
+</html>
